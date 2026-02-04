@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Surprise 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;}
+body{
+    margin:0;
+    height:100vh;
+    overflow:hidden;
+    font-family:'Segoe UI',sans-serif;
+    background:radial-gradient(circle at top,#ff5f9e,#3a0ca3);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* CARD */
+.card{
+    width:90%;
+    max-width:620px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(14px);
+    padding:40px 30px;
+    border-radius:30px;
+    text-align:center;
+    box-shadow:0 25px 50px rgba(0,0,0,0.4);
+    animation:zoom 1s ease;
+    z-index:2;
+}
+@keyframes zoom{
+    from{transform:scale(0);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+h1{font-size:2.3em;margin-bottom:15px;}
+h2{margin-top:20px;}
+
+/* BUTTONS */
+button{
+    padding:16px 42px;
+    font-size:19px;
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    margin:12px;
+}
+
+/* SUPER ANIMATED YES */
+#yes{
+    background:#ff4d6d;
+    color:white;
+    box-shadow:0 0 30px #ff4d6d;
+    animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+    0%{transform:scale(1);box-shadow:0 0 20px #ff4d6d;}
+    50%{transform:scale(1.15);box-shadow:0 0 45px #ff85a1;}
+    100%{transform:scale(1);box-shadow:0 0 20px #ff4d6d;}
+}
+
+#no{
+    background:#eee;
+    color:#333;
+    position:absolute;
+}
+
+/* FULLSCREEN VIDEO */
+#revealVideo{
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100vh;
+    object-fit:cover;
+    z-index:5;
+    display:none;
+    animation:zoomReveal 2s ease forwards;
+}
+@keyframes zoomReveal{
+    from{transform:scale(0.7);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+
+/* CANVAS */
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:1;
+}
+
+/* HEARTS */
+.heart{
+    position:absolute;
+    font-size:26px;
+    animation:float 5s linear infinite;
+}
+@keyframes float{
+    from{transform:translateY(100vh);opacity:1;}
+    to{transform:translateY(-10vh);opacity:0;}
+}
+
+/* BUTTERFLIES */
+.butterfly{
+    position:absolute;
+    font-size:26px;
+    animation:fly 6s linear infinite;
+}
+@keyframes fly{
+    0%{transform:translate(-10vw,100vh) rotate(0deg);}
+    100%{transform:translate(110vw,-10vh) rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- FULLSCREEN VIDEO -->
+<video id="revealVideo" src="Snapchat-767901445.mp4" muted></video>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card" id="card">
+    <h1>😛 Fic Kedaiknuma Jochika?</h1>
+    <p>💘</p>
+    <button id="yes">YES 💖</button>
+    <button id="no">NO 🙈</button>
+</div>
+
+<audio id="music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* NO BUTTON ESCAPE */
+const noBtn=document.getElementById("no");
+noBtn.addEventListener("touchstart",move);
+noBtn.addEventListener("mouseover",move);
+function move(){
+    noBtn.style.left=Math.random()*70+"vw";
+    noBtn.style.top=Math.random()*70+"vh";
+}
+
+/* YES CLICK */
+document.getElementById("yes").onclick=()=>{
+    const video=document.getElementById("revealVideo");
+    document.getElementById("music").play();
+    video.style.display="block";
+    video.play();
+
+    setTimeout(()=>{
+        video.pause();
+        video.style.display="none";
+        document.getElementById("card").innerHTML=`
+            <h1>😆 Hehe Seikorammmmmmm Anapuuuu 🍑</h1>
+            <h2>💖 Advance Happy Valentine’s Day<br>My Love ❤️</h2>
+        `;
+        startFireworks();
+    },3000);
+};
+
+/* FLOATING HEARTS */
+setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+},300);
+
+/* BUTTERFLIES */
+setInterval(()=>{
+    const b=document.createElement("div");
+    b.className="butterfly";
+    b.innerHTML="🦋";
+    b.style.top=Math.random()*80+"vh";
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),6000);
+},1200);
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth; canvas.height=innerHeight;
+let p=[];
+function startFireworks(){
+    setInterval(()=>{
+        for(let i=0;i<80;i++){
+            p.push({
+                x:Math.random()*canvas.width,
+                y:Math.random()*canvas.height,
+                dx:Math.random()*6-3,
+                dy:Math.random()*6-3,
+                r:Math.random()*3+1,
+                life:100
+            });
+        }
+    },600);
+}
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    p.forEach((e,i)=>{
+        ctx.beginPath();
+        ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
+        ctx.fillStyle=`hsl(${Math.random()*360},100%,60%)`;
+        ctx.fill();
+        e.x+=e.dx;
+        e.y+=e.dy;
+        e.life--;
+        if(e.life<=0)p.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
